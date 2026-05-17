@@ -13,3 +13,9 @@ Berikut adalah hasil percobaan menjalankan satu server dan tiga client pada apli
 ![Client ketiga mengirim pesan](assets/tutorial-2-client-3.png)
 
 Pada percobaan ini, server berjalan di `127.0.0.1:2000` dan menerima tiga koneksi client. Ketika salah satu client mengirim pesan `hai`, server menerima pesan tersebut lalu membroadcast-nya ke semua client yang sedang terhubung. Karena semua client berlangganan ke channel broadcast yang sama, pesan dari satu client dapat langsung muncul di client lain, termasuk client yang mengirim pesan tersebut.
+
+## 2.2. Modifying the Websocket Port
+
+Aplikasi ini menggunakan koneksi websocket dengan protokol `ws`. Pada client, alamat websocket didefinisikan melalui `Uri::from_static("ws://127.0.0.1:8080")`. Karena websocket adalah koneksi dua arah antara client dan server, perubahan port tidak cukup dilakukan di client saja. Server juga harus mendengarkan port yang sama, yaitu melalui `TcpListener::bind("127.0.0.1:8080")`.
+
+Setelah port diubah dari `2000` menjadi `8080` pada sisi server dan client, aplikasi tetap berjalan dengan benar. Client tetap terhubung menggunakan protokol `ws`, lalu pesan yang dikirim dari satu client masih dapat diterima dan dibroadcast oleh server ke client lain.

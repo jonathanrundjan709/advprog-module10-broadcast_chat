@@ -1,4 +1,4 @@
-use std::error::Error;
+use std::{env, error::Error};
 
 use futures_util::{SinkExt, StreamExt};
 use http::Uri;
@@ -8,10 +8,14 @@ use tokio_websockets::{ClientBuilder, Message};
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error + Send + Sync>> {
     let uri = Uri::from_static("ws://127.0.0.1:8080");
+    let client_name = env::var("CHAT_NAME").unwrap_or_else(|_| {
+        let user = env::var("USER").unwrap_or_else(|_| "Anonymous".to_string());
+        format!("{user}'s Client")
+    });
 
     let (mut ws_stream, _) = ClientBuilder::from_uri(uri).connect().await?;
 
-    println!("Connected to server.");
+    println!("{client_name} connected to server.");
     println!("Type a message and press enter.");
 
     let stdin = BufReader::new(tokio::io::stdin());
@@ -23,7 +27,7 @@ async fn main() -> Result<(), Box<dyn Error + Send + Sync>> {
                 match incoming {
                     Some(Ok(msg)) => {
                         if let Some(text) = msg.as_text() {
-                            println!("From server: {text}");
+                            println!("{client_name} - From server: {text}");
                         }
                     }
                     Some(Err(err)) => return Err(err.into()),
